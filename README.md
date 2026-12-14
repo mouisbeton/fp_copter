@@ -46,12 +46,12 @@ mission (mabur) ──setpoints──► MAVROS ◄─────────�
 
 ## Repositories
 
-This repo is the **workspace**: README, simulation assets and the list of package repos.
-Each package has its own repo, cloned into `src/`.
+This repo is the **workspace**: README and simulation assets. Each package has its own
+repo, included under `src/` as a git submodule.
 
 | Repo | Contents |
 |---|---|
-| this repo | `sim/` (world, models, ArduPilot params), `copter.repos` |
+| this repo | `sim/` (world, models, ArduPilot params), `src/` (submodules) |
 | [ORB_SLAM3_ROS2](https://github.com/mouisbeton/ORB_SLAM3_ROS2) (`humble`) | fork of zang09/ORB_SLAM3_ROS2: the ORB-SLAM3 ROS 2 node, with our fixes |
 | [mabur](https://github.com/mouisbeton/mabur) | SLAM-to-MAVROS bridge, waypoint mission, configs (incl. the ORB-SLAM3 camera config) |
 | [ndelok](https://github.com/mouisbeton/ndelok) | ArUco tag detection and inventory counting |
@@ -60,13 +60,15 @@ Each package has its own repo, cloned into `src/`.
 ```
 fp_copter/
 ├── README.md
-├── copter.repos
 ├── sim/
 │   ├── worlds/warehouse.sdf          Depot + iris_oakd
 │   ├── models/iris_oakd/             iris + OAK-D Lite + ArduPilot plugin
 │   ├── models/oakd_lite_stereo/      OAK-D Lite: left/right mono + rgb cameras
 │   └── config/iris_oakd.parm         extra ArduPilot params
-└── src/                              package repos (not tracked here)
+└── src/                              submodules
+    ├── orbslam3_ros2/                ORB_SLAM3_ROS2, humble
+    ├── mabur/
+    └── ndelok/
 ```
 
 ## Setup (once per laptop)
@@ -80,7 +82,7 @@ fp_copter/
 - ArduPilot SITL (`~/ardupilot`) and the
   [ardupilot_gazebo](https://github.com/ArduPilot/ardupilot_gazebo) plugin, set up as in
   their READMEs, so `GZ_SIM_SYSTEM_PLUGIN_PATH` and `GZ_SIM_RESOURCE_PATH` point at it
-- Build tools: `sudo apt install python3-vcstool libeigen3-dev libboost-serialization-dev libssl-dev libopencv-dev`
+- Build tools: `sudo apt install libeigen3-dev libboost-serialization-dev libssl-dev libopencv-dev`
 
 ### 1. Pangolin v0.8 (ORB-SLAM3's viewer)
 
@@ -110,18 +112,13 @@ out of memory on a laptop.
 ### 3. Workspace
 
 ```bash
-git clone https://github.com/mouisbeton/fp_copter.git ~/fp_copter && cd ~/fp_copter
-vcs import src < copter.repos
+git clone --recurse-submodules https://github.com/mouisbeton/fp_copter.git ~/fp_copter
+cd ~/fp_copter
 colcon build --symlink-install
 ```
 
-Without vcstool, clone the packages by hand instead of `vcs import`:
-
-```bash
-git clone -b humble https://github.com/mouisbeton/ORB_SLAM3_ROS2.git src/orbslam3_ros2
-git clone https://github.com/mouisbeton/mabur.git src/mabur
-git clone https://github.com/mouisbeton/ndelok.git src/ndelok
-```
+If you cloned without `--recurse-submodules`, run `git submodule update --init` to fetch
+the packages.
 
 The ORB-SLAM3 node looks for the library in `~/ORB_SLAM3`. If yours is elsewhere, set
 `ORB_SLAM3_ROOT_DIR` before building.
@@ -136,6 +133,21 @@ export GZ_SIM_RESOURCE_PATH=$GZ_SIM_RESOURCE_PATH:$HOME/fp_copter/sim/models:$HO
 
 `iris_oakd` includes `iris_with_standoffs` from ardupilot_gazebo, so ardupilot_gazebo's
 models must be on the path too.
+
+### Working with the submodules
+
+Each package in `src/` is its own git repo. `fp_copter` records one commit of each.
+
+```bash
+# Get the latest version of every package
+git pull && git submodule update --remote
+
+# Before editing a package: switch from the recorded commit to its branch
+cd src/mabur && git checkout main            # orbslam3_ros2: git checkout humble
+
+# After pushing a package change: record the new commit in fp_copter
+cd ~/fp_copter && git add src/mabur && git commit -m "Update mabur" && git push
+```
 
 ## Running
 

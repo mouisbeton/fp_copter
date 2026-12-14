@@ -3,9 +3,6 @@ build/
 install/
 log/
 
-# Packages live in their own repos (see copter.repos); clone them into src/
-src/*
-
 # ORB-SLAM3 writes these into the current directory
 KeyFrameTrajectory.txt
 CameraTrajectory.txt

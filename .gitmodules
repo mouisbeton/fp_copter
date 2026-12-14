@@ -1,0 +1,12 @@
+[submodule "src/orbslam3_ros2"]
+	path = src/orbslam3_ros2
+	url = https://github.com/mouisbeton/ORB_SLAM3_ROS2.git
+	branch = humble
+[submodule "src/mabur"]
+	path = src/mabur
+	url = https://github.com/mouisbeton/mabur.git
+	branch = main
+[submodule "src/ndelok"]
+	path = src/ndelok
+	url = https://github.com/mouisbeton/ndelok.git
+	branch = main
