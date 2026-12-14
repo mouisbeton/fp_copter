@@ -1,0 +1,43 @@
+<?xml version="1.0" ?>
+<!--
+  Warehouse world for the ORB-SLAM copter.
+
+  Depot: warehouse by OpenRobotics, from Gazebo Fuel (CC-BY 4.0, credit it).
+         Downloaded on first run, then cached in ~/.gz/fuel.
+  iris_oakd: ArduPilot iris with an OAK-D Lite on the nose (ardupilot_gazebo/models).
+
+  Cut down from ardupilot_gazebo's iris_warehouse.sdf (same building, same
+  start spot) with nothing extra added, to keep the real-time factor up.
+
+  gz sim -v4 -r warehouse.sdf
+  sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --map
+-->
+<sdf version="1.9">
+  <world name="warehouse">
+    <physics name="1ms" type="ignore">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <scene>
+      <grid>false</grid>
+    </scene>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Depot</uri>
+    </include>
+
+    <include>
+      <uri>model://iris_oakd</uri>
+      <pose>-6 0 0.2 0 0 0</pose>
+    </include>
+  </world>
+</sdf>

@@ -1,0 +1,13 @@
+# Extra parameters for the iris_oakd model (iris + OAK-D Lite) in warehouse.sdf.
+# Load on top of the stock iris defaults:
+#   sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --map \
+#     --add-param-file=$HOME/ardupilot/ardupilot_gazebo/config/iris_oakd.parm
+
+# Roll rate gains, lowered from the defaults (0.135 / 0.135 / 0.0036).
+# The iris has about half the roll inertia of its pitch inertia (0.008 vs
+# 0.015 kg m^2), so the shared default gains made it oscillate in roll
+# (about +-0.5 deg, 15-20 Hz) and shook the camera. These values bring roll
+# down to about +-0.06 deg in hover.
+ATC_RAT_RLL_P    0.08
+ATC_RAT_RLL_I    0.08
+ATC_RAT_RLL_D    0.002

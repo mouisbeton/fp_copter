@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<!--
+  OAK-D Lite, stereo configuration for ORB-SLAM3.
+
+  Link origin = centre of the colour lens, x forward, y left, z up.
+    left  mono  OV7251  y = +37.5 mm   } 75 mm baseline
+    right mono  OV7251  y = -37.5 mm   }
+    rgb   colour IMX214 y =   0
+
+  Topics (gz and ROS, after the bridge):
+    /oakd/left/image_raw   /oakd/left/camera_info    mono8 640x480 @ 30 Hz
+    /oakd/right/image_raw  /oakd/right/camera_info   mono8 640x480 @ 30 Hz
+    /oakd/rgb/image_raw    /oakd/rgb/camera_info     rgb8 640x360 @ 15 Hz
+
+  Image header frame_ids are the *optical* frames (z forward, x right, y down).
+  Publish matching static TFs (base_link -> oakd_*_optical_frame) when bridging to ROS.
+  No lens distortion is simulated, and the two mono cameras are perfectly
+  parallel, so their images are already rectified.
+-->
+<sdf version="1.9">
+  <model name="oakd_lite_stereo">
+    <link name="camera_link">
+      <inertial>
+        <pose>-0.00875 0 -0.00478 0 0 0</pose>
+        <mass>0.061</mass>
+        <inertia>
+          <ixx>0.0000460804</ixx>
+          <iyy>0.0000055421</iyy>
+          <izz>0.0000436519</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <visual name="visual">
+        <pose>-0.01233 0.03 -0.01878 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://oakd_lite_stereo/meshes/OakDLite.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+
+      <collision name="collision">
+        <pose>-0.00875 0 -0.00478 0 0 0</pose>
+        <geometry>
+          <box><size>0.0175 0.091 0.028</size></box>
+        </geometry>
+      </collision>
+
+      <sensor name="left" type="camera">
+        <pose>0 0.0375 0 0 0 0</pose>
+        <topic>/oakd/left/image_raw</topic>
+        <gz_frame_id>oakd_left_optical_frame</gz_frame_id>
+        <update_rate>30</update_rate>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+        <camera name="left">
+          <camera_info_topic>/oakd/left/camera_info</camera_info_topic>
+          <horizontal_fov>1.274</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>L8</format>
+          </image>
+          <clip><near>0.05</near><far>60</far></clip>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.004</stddev></noise>
+        </camera>
+      </sensor>
+
+      <sensor name="right" type="camera">
+        <pose>0 -0.0375 0 0 0 0</pose>
+        <topic>/oakd/right/image_raw</topic>
+        <gz_frame_id>oakd_right_optical_frame</gz_frame_id>
+        <update_rate>30</update_rate>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+        <camera name="right">
+          <camera_info_topic>/oakd/right/camera_info</camera_info_topic>
+          <horizontal_fov>1.274</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>L8</format>
+          </image>
+          <clip><near>0.05</near><far>60</far></clip>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.004</stddev></noise>
+        </camera>
+      </sensor>
+
+      <sensor name="rgb" type="camera">
+        <pose>0 0 0 0 0 0</pose>
+        <topic>/oakd/rgb/image_raw</topic>
+        <gz_frame_id>oakd_rgb_optical_frame</gz_frame_id>
+        <update_rate>15</update_rate>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+        <camera name="rgb">
+          <camera_info_topic>/oakd/rgb/camera_info</camera_info_topic>
+          <horizontal_fov>1.204</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>360</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip><near>0.05</near><far>60</far></clip>
+        </camera>
+      </sensor>
+    </link>
+  </model>
+</sdf>
