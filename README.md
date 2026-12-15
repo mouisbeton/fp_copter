@@ -82,7 +82,7 @@ fp_copter/
 - ArduPilot SITL (`~/ardupilot`) and the
   [ardupilot_gazebo](https://github.com/ArduPilot/ardupilot_gazebo) plugin, set up as in
   their READMEs, so `GZ_SIM_SYSTEM_PLUGIN_PATH` and `GZ_SIM_RESOURCE_PATH` point at it
-- Build tools: `sudo apt install libeigen3-dev libboost-serialization-dev libssl-dev libopencv-dev`
+- Build tools: `sudo apt install libeigen3-dev libboost-serialization-dev libssl-dev libopencv-dev python3-scipy`
 
 ### 1. Pangolin v0.8 (ORB-SLAM3's viewer)
 
@@ -194,6 +194,18 @@ ORB-SLAM3 publishes:
 
 Pose and map points are in frame `orb_map`: the left camera's optical frame (x right,
 y down, z forward) at the first tracked image.
+
+To turn the camera pose into the drone's pose, run in another terminal:
+
+```bash
+ros2 run mabur slam_to_mavros
+```
+
+It publishes `/mabur/slam_pose` and `/mabur/slam_path`: the drone body (`base_link`, x
+forward, y left, z up) in frame `map`, whose origin is the drone's take-off spot and heading.
+It also publishes the TF frames `map -> base_link`, `map -> orb_map` and
+`base_link -> oakd_*_optical_frame`. In RViz, set the fixed frame to `map` and add TF,
+Path (`/mabur/slam_path`) and PointCloud2 (`/orb_slam3/map_points`).
 
 ## Notes
 
