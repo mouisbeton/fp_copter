@@ -38,10 +38,13 @@ mission (mabur) ──setpoints──► MAVROS ◄─────────�
 | World, iris + OAK-D Lite model, stereo cameras | ✅ done |
 | ORB-SLAM3 built and tracking in the sim | ✅ done |
 | Roll oscillation fixed (`sim/config/iris_oakd.parm`) | ✅ done |
-| 1. ORB-SLAM3 pose, map points and TF published to ROS | ⬜ next |
-| 2. Waypoint mission with GPS on | ⬜ |
-| 3. GPS off: ORB-SLAM3 pose to EKF3 through MAVROS | ⬜ |
-| 4. ArUco tags on the racks and the counting node | ⬜ (in parallel) |
+| ArUco tags on the racks (`sim/models/aruco_tag_*`, true inventory in `sim/config/inventory.yaml`) | ✅ done |
+| ORB-SLAM3 publishes tracking state, camera pose and map points | ✅ done |
+| Drone pose and TF from the SLAM pose (`mabur`: `slam_to_mavros`) | ✅ done |
+| 1. Test flight: check SLAM accuracy against Gazebo ground truth (see Checking accuracy) | ⬜ next |
+| 2. Waypoint mission with GPS on (`mabur`: MAVROS + mission node + waypoints) | ⬜ |
+| 3. GPS off: SLAM pose to ArduPilot's EKF3 through MAVROS, same mission | ⬜ |
+| 4. Tag detection and counting (`ndelok`) | ⬜ in progress (in parallel) |
 | 5. Optional: dense 3D map (OctoMap), path planning (Nav2 planner) | ⬜ |
 
 ## Repositories
