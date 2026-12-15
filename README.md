@@ -184,6 +184,17 @@ takeoff 2
 
 Then right-click the MAVProxy map and choose **Fly To**. Fly slowly.
 
+ORB-SLAM3 publishes:
+
+| Topic | Type | When |
+|---|---|---|
+| `/orb_slam3/tracking_state` | `std_msgs/String` | every image pair: `OK`, `NOT_INITIALIZED`, `RECENTLY_LOST`, `LOST`, … |
+| `/orb_slam3/camera_pose` | `geometry_msgs/PoseStamped` | every image pair while tracking is `OK`: left camera pose |
+| `/orb_slam3/map_points` | `sensor_msgs/PointCloud2` | once per second, while something subscribes: all map points |
+
+Pose and map points are in frame `orb_map`: the left camera's optical frame (x right,
+y down, z forward) at the first tracked image.
+
 ## Notes
 
 - **Real-time factor:** with SITL disconnected, Gazebo runs at about 40-50% (the ArduPilot
@@ -198,10 +209,12 @@ Then right-click the MAVProxy map and choose **Fly To**. Fly slowly.
   Mounted 0.11 m forward and 0.02 m below the iris base, facing forward.
 - **ORB-SLAM3 fixes (our fork):** C++14 instead of C++11, `-march=native` removed (it can
   cause crashes when libraries are built with different flags), and a crash in
-  `Settings.cc` when printing settings for rectified stereo configs.
-- **ORB-SLAM3_ROS2 fixes (our fork):** stereo and RGB-D nodes deleted themselves at startup
+  `Settings.cc` when printing settings for rectified stereo configs. Added
+  `System::GetAllMapPoints()` so the map can be published to ROS.
+- **ORB-SLAM3_ROS2 changes (our fork):** stereo and RGB-D nodes deleted themselves at startup
   (`shared_ptr(this)` passed to message_filters), the library path is taken from `$HOME`,
-  and the installed nodes keep the paths to ORB-SLAM3 and Pangolin.
+  and the installed nodes keep the paths to ORB-SLAM3 and Pangolin. The stereo node
+  publishes the tracking state, camera pose and map points (see Running).
 
 ## Credits and licenses
 
