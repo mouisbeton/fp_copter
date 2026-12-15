@@ -207,6 +207,24 @@ It also publishes the TF frames `map -> base_link`, `map -> orb_map` and
 `base_link -> oakd_*_optical_frame`. In RViz, set the fixed frame to `map` and add TF,
 Path (`/mabur/slam_path`) and PointCloud2 (`/orb_slam3/map_points`).
 
+### Checking accuracy
+
+Gazebo publishes the drone's true pose on the Gazebo topic `/model/iris_oakd/ground_truth`.
+Hover the drone and compare it with the SLAM pose:
+
+```bash
+gz topic -e -n 1 -t /model/iris_oakd/ground_truth     # true pose, Gazebo world frame
+ros2 topic echo --once /mabur/slam_pose               # SLAM pose, map frame
+```
+
+The `map` frame starts at the take-off spot and the drone starts facing +x, so the SLAM
+position should be the true position minus the take-off position. Read the take-off
+position from the ground truth once the drone rests on the pad, before taking off
+(about `-6 0 0.2`). Example: start `(-6.0, 0.0, 0.2)`, now `(-2.0, 0.5, 2.2)`, so the SLAM
+pose should read about `(4.0, 0.5, 2.0)`.
+
+Compare while hovering: the two readings are taken at slightly different moments.
+
 ## Notes
 
 - **Real-time factor:** with SITL disconnected, Gazebo runs at about 40-50% (the ArduPilot
