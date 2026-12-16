@@ -1,0 +1,34 @@
+# GPS off: ORB-SLAM3 stereo as the position and heading source.
+# Load on top of iris_oakd.parm:
+#   sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --map \
+#     --add-param-file=.../sim/config/iris_oakd.parm \
+#     --add-param-file=.../sim/config/iris_oakd_nogps.parm
+# Needs slam_to_mavros running with send_to_mavros:=true: it sends the SLAM pose
+# (VISION_POSITION_ESTIMATE through MAVROS) and the EKF origin.
+
+# No GPS.
+GPS1_TYPE        0
+
+# Accept vision position over MAVLink.
+VISO_TYPE        1
+# Time from camera image to pose arriving at ArduPilot (ms, default 10).
+# ORB-SLAM3 tracking plus the ROS hops take about 50 ms.
+VISO_DELAY_MS    50
+
+# EKF3 sources: position and heading from vision (6 = ExternalNav), height from the
+# barometer (1), so the height stays good even if SLAM pauses. The SLAM pose has no
+# velocity of its own, so the EKF gets velocity from position changes and the IMU.
+EK3_SRC1_POSXY   6
+EK3_SRC1_VELXY   0
+EK3_SRC1_POSZ    1
+EK3_SRC1_VELZ    0
+EK3_SRC1_YAW     6
+
+# Heading comes from vision, so the compass must not fight it.
+COMPASS_USE      0
+COMPASS_USE2     0
+COMPASS_USE3     0
+
+# If the position estimate goes bad (SLAM stopped or lost): land (1). This is the
+# default; set here so it is visible. Altitude hold would let the drone drift sideways.
+FS_EKF_ACTION    1
