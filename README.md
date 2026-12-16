@@ -7,6 +7,9 @@
 
 <br />
 <div align="center">
+  <a href="https://github.com/mouisbeton/fp_copter">
+    <img src="docs/logo.png" alt="Logo: a quadcopter seen from above with an ArUco tag as its body" width="80" height="80">
+  </a>
 
 <h3 align="center">ORB-SLAM Warehouse Copter</h3>
 
@@ -117,7 +120,7 @@ repo, included under `src/` as a git submodule.
 ```
 fp_copter/
 ├── README.md
-├── docs/flow.png                  data-flow diagram
+├── docs/                         flow.png (data-flow diagram), logo.png
 ├── sim/
 │   ├── worlds/warehouse.sdf          Depot + iris_oakd
 │   ├── models/iris_oakd/             iris + OAK-D Lite + ArduPilot plugin
