@@ -11,3 +11,12 @@
 ATC_RAT_RLL_P    0.08
 ATC_RAT_RLL_I    0.08
 ATC_RAT_RLL_D    0.002
+
+# Take-off and navigation heights above home, not above the rangefinder's ground.
+# The sim rangefinder reads 0.32 m on the pad, so with the default (1) a 1.8 m
+# GUIDED take-off stopped at 1.49 m above home.
+WPNAV_RFND_USE   0
+
+# Horizontal speed for GUIDED position targets and waypoints: 2 m/s (default 10),
+# slow enough for the tag detector (15 Hz camera) to see each tag in many frames.
+WPNAV_SPEED      200
