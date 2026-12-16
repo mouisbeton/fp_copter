@@ -48,6 +48,7 @@
     <li>
       <a href="#usage">Usage</a>
       <ul>
+        <li><a href="#launch-files">Launch files</a></li>
         <li><a href="#orb-slam3-topics">ORB-SLAM3 topics</a></li>
         <li><a href="#drone-pose-from-slam">Drone pose from SLAM</a></li>
         <li><a href="#checking-accuracy">Checking accuracy</a></li>
@@ -211,6 +212,23 @@ cd ~/fp_copter && git add src/mabur && git commit -m "Update mabur" && git push
 
 
 ## Usage
+
+### Launch files
+
+Each in its own terminal, in this order (GPS off, see [COMMANDS.md](COMMANDS.md)):
+
+| Launch | Starts | Options |
+|---|---|---|
+| `ros2 launch mabur sim.launch.py` | Gazebo, bridge, MAVROS | `gui:=false` |
+| `ros2 launch mabur sitl.launch.py` | ArduPilot SITL in its own window | `gps:=true`, `wipe:=false` |
+| `ros2 launch mabur slam.launch.py` | ORB-SLAM3, `slam_to_mavros` | `gps:=true` |
+| `ros2 launch mabur viz.launch.py` | `grid_map`, RViz | `rviz:=false` |
+| `ros2 launch ndelok ndelok.launch.py` | tag detection and counting | `report_file:=<path>` |
+
+Then the mission: `ros2 run mabur mission --ros-args -p waypoints_file:=waypoints_V2.yaml`.
+To fly with GPS, add `gps:=true` to both `sitl` and `slam`.
+
+### Without the launch files
 
 Each in its own terminal:
 

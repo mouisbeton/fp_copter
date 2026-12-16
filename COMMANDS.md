@@ -2,6 +2,50 @@
 
 Each in its own terminal, with the workspace sourced. GPS off, flying on ORB-SLAM3.
 
+**1. Gazebo, bridge, MAVROS** (`gui:=false` for no Gazebo window)
+
+```bash
+ros2 launch mabur sim.launch.py
+```
+
+**2. ArduPilot SITL** (opens its own window)
+
+```bash
+ros2 launch mabur sitl.launch.py
+```
+
+**3. ORB-SLAM3 and SLAM pose to ArduPilot** (drone on the pad; wait for `EKF origin set` and `Receiving poses`)
+
+```bash
+ros2 launch mabur slam.launch.py
+```
+
+**4. 2D grid and RViz**
+
+```bash
+ros2 launch mabur viz.launch.py
+```
+
+**5. Tag detection and counting** (Ctrl+C after landing prints the inventory)
+
+```bash
+ros2 launch ndelok ndelok.launch.py
+```
+
+**6. Mission** (last: it takes off immediately)
+
+```bash
+ros2 run mabur mission --ros-args -p waypoints_file:=waypoints_V2.yaml
+```
+
+**Emergency landing:** type `mode land` in the SITL window.
+
+**GPS on:** add `gps:=true` to both 2 and 3.
+
+## Without the launch files
+
+The same, one node per terminal:
+
 **1. Gazebo**
 
 ```bash
@@ -72,5 +116,3 @@ ros2 launch ndelok ndelok.launch.py \
 ```bash
 ros2 run mabur mission --ros-args -p waypoints_file:=waypoints_V2.yaml
 ```
-
-**Emergency landing:** type `mode land` in the SITL terminal.
