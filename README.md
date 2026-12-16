@@ -288,6 +288,55 @@ pose should read about `(4.0, 0.5, 2.0)`.
 
 Compare while hovering: the two readings are taken at slightly different moments.
 
+### Full mission (GPS on)
+
+After terminals 1-4 above, each in its own terminal (ORB-SLAM3 must already be tracking
+on the pad; start the mission last, it takes off at once):
+
+```bash
+# 5. SLAM -> drone pose and TF (wait for "Receiving poses")
+ros2 run mabur slam_to_mavros
+# 6. 2D grid from the ORB-SLAM3 map points, and RViz with everything set up
+ros2 run mabur grid_map
+rviz2 -d $(ros2 pkg prefix mabur)/share/mabur/config/mabur.rviz
+# 7. MAVROS (namespace:=mavros is needed: this MAVROS has no namespace by default)
+ros2 launch mavros apm.launch fcu_url:=udp://:14550@ namespace:=mavros
+# 8. Tag detection and counting (also bridge /oakd/rgb/image_raw,
+#    /oakd/rgb/camera_info and /clock in terminal 3)
+ros2 launch ndelok ndelok.launch.py inventory_file:=$HOME/fp_copter/sim/config/inventory.yaml
+# 9. Mission: GUIDED, arm, take off, scan, return, land
+ros2 run mabur mission --ros-args -p waypoints_file:=waypoints_V2.yaml
+```
+
+To stop early, type `mode land` in the MAVProxy console. After landing, Ctrl+C in the
+`ndelok` terminal prints the inventory.
+
+### Flying without GPS
+
+ArduPilot then takes its position and heading from ORB-SLAM3 instead of GPS:
+
+1. Start SITL with the GPS-off parameters as well:
+   ```bash
+   sim_vehicle.py -v ArduCopter -f gazebo-iris --model JSON --console --map \
+     --add-param-file=$HOME/fp_copter/sim/config/iris_oakd.parm \
+     --add-param-file=$HOME/fp_copter/sim/config/iris_oakd_nogps.parm
+   ```
+2. Start ORB-SLAM3 on the pad as before, then `slam_to_mavros` with:
+   ```bash
+   ros2 run mabur slam_to_mavros --ros-args -p send_to_mavros:=true
+   ```
+   It sends the SLAM pose to `/mavros/vision_pose/pose` and the EKF origin (a made-up
+   lat/lon, ArduPilot needs one without GPS). Wait for `EKF origin set`, and for the
+   MAVProxy console to stop showing PreArm errors.
+3. Test in stages: take off and hover in GUIDED (`mode guided`, `arm throttle`,
+   `takeoff 2`), fly a few metres with **Fly To**, then run the mission as above.
+
+`slam_to_mavros` protects the flight: it never sends a pose that jumps further than the
+drone can fly (ORB-SLAM3 relocalised or started a new map) and then stops sending, and
+if the drone is armed with no good pose for 1 s it switches to LAND. The EKF failsafe
+(`FS_EKF_ACTION 1`) also lands. To fly again after that, restart ORB-SLAM3 and
+`slam_to_mavros` with the drone on the pad.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
@@ -302,8 +351,9 @@ Compare while hovering: the two readings are taken at slightly different moments
 - [x] Drone pose and TF from the SLAM pose (`mabur`: `slam_to_mavros`)
 - [x] 1. Test flight: check SLAM accuracy against Gazebo ground truth (see [Checking accuracy](#checking-accuracy))
 - [x] 2. Waypoint mission with GPS on (`mabur`: MAVROS + mission node + waypoints)
-- [x] 3. GPS off: SLAM pose to ArduPilot's EKF3 through MAVROS, same mission
+- [x] 3. GPS off: SLAM pose to ArduPilot's EKF3 through MAVROS, same mission (see [Flying without GPS](#flying-without-gps))
 - [x] 4. Tag detection and counting (`ndelok`)
+- [x] 2D grid from the ORB-SLAM3 map points and RViz config (`mabur`: `grid_map`, `mabur.rviz`)
 - [ ] 5. Optional: dense 3D map (OctoMap), path planning (Nav2 planner)
 
 See the [open issues](https://github.com/mouisbeton/fp_copter/issues) for known problems.
@@ -332,6 +382,8 @@ See the [open issues](https://github.com/mouisbeton/fp_copter/issues) for known 
   (`shared_ptr(this)` passed to message_filters), the library path is taken from `$HOME`,
   and the installed nodes keep the paths to ORB-SLAM3 and Pangolin. The stereo node
   publishes the tracking state, camera pose and map points (see [Usage](#usage)).
+  It also always tracks the newest image pair: with the original queue of 10, the pose got
+  up to 330 ms late once tracking was slower than the cameras, and the drone overshot.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
