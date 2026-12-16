@@ -1,4 +1,69 @@
-# ORB-SLAM Warehouse Copter
+<a id="readme-top"></a>
+
+[![Contributors][contributors-shield]][contributors-url]
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
+
+<br />
+<div align="center">
+
+<h3 align="center">ORB-SLAM Warehouse Copter</h3>
+
+  <p align="center">
+    An indoor quadcopter in Gazebo that flies without GPS, using ORB-SLAM3 stereo on a
+    simulated OAK-D Lite, and counts warehouse stock with ArUco tags.
+    <br />
+    <a href="#getting-started"><strong>Get started »</strong></a>
+    <br />
+    <br />
+    <a href="https://github.com/mouisbeton/fp_copter/issues/new?labels=bug">Report Bug</a>
+    &middot;
+    <a href="https://github.com/mouisbeton/fp_copter/issues/new?labels=enhancement">Request Feature</a>
+  </p>
+</div>
+
+<details>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li>
+      <a href="#about-the-project">About The Project</a>
+      <ul>
+        <li><a href="#mission">Mission</a></li>
+        <li><a href="#built-with">Built With</a></li>
+        <li><a href="#repositories">Repositories</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#getting-started">Getting Started</a>
+      <ul>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#working-with-the-submodules">Working with the submodules</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#usage">Usage</a>
+      <ul>
+        <li><a href="#orb-slam3-topics">ORB-SLAM3 topics</a></li>
+        <li><a href="#drone-pose-from-slam">Drone pose from SLAM</a></li>
+        <li><a href="#checking-accuracy">Checking accuracy</a></li>
+      </ul>
+    </li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#notes">Notes</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
+  </ol>
+</details>
+
+
+
+## About The Project
+
+![Data flow: Gazebo cameras to ORB-SLAM3 and ndelok, SLAM pose through slam_to_mavros and MAVROS to ArduPilot's EKF3](docs/flow.png)
 
 Robotics final project: an indoor quadcopter in Gazebo that flies **without GPS**,
 using **ORB-SLAM3 stereo** on a simulated **OAK-D Lite**. It flies a route past two
@@ -9,7 +74,7 @@ warehouse racks and counts the stock with **ArUco tags**.
 - **Localization:** ORB-SLAM3 stereo, fed to ArduPilot's EKF3 through MAVROS in place of GPS
 - **Platform:** Ubuntu 22.04, ROS 2 Humble
 
-## Mission
+### Mission
 
 1. Take off from the pad. ORB-SLAM3 starts with the pad as its origin.
 2. Fly a fixed route through the aisle between the **barrel rack** and the **box rack**,
@@ -21,33 +86,22 @@ warehouse racks and counts the stock with **ArUco tags**.
 
 ORB-SLAM3 maps the warehouse during the same flight, and its pose replaces GPS.
 
-```
-Gazebo ──ros_gz_bridge──► /oakd/left, /oakd/right ──► ORB-SLAM3 (stereo) ──► camera pose
-                                    │                                              │
-                                    └──► tag counter (ndelok)               slam_to_mavros
-                                                                                   │
-mission (mabur) ──setpoints──► MAVROS ◄────────── /mavros/vision_pose/pose ◄───────┘
-                                 │
-                           ArduPilot SITL (EKF3) ◄──► Gazebo (ardupilot_gazebo plugin)
-```
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-## Plan and status
+### Built With
 
-| Step | Status |
-|---|---|
-| World, iris + OAK-D Lite model, stereo cameras | ✅ done |
-| ORB-SLAM3 built and tracking in the sim | ✅ done |
-| Roll oscillation fixed (`sim/config/iris_oakd.parm`) | ✅ done |
-| ArUco tags on the racks (`sim/models/aruco_tag_*`, true inventory in `sim/config/inventory.yaml`) | ✅ done |
-| ORB-SLAM3 publishes tracking state, camera pose and map points | ✅ done |
-| Drone pose and TF from the SLAM pose (`mabur`: `slam_to_mavros`) | ✅ done |
-| 1. Test flight: check SLAM accuracy against Gazebo ground truth (see Checking accuracy) | ⬜ next |
-| 2. Waypoint mission with GPS on (`mabur`: MAVROS + mission node + waypoints) | ⬜ |
-| 3. GPS off: SLAM pose to ArduPilot's EKF3 through MAVROS, same mission | ⬜ |
-| 4. Tag detection and counting (`ndelok`) | ⬜ in progress (in parallel) |
-| 5. Optional: dense 3D map (OctoMap), path planning (Nav2 planner) | ⬜ |
+* [![ROS 2 Humble][ros-shield]][ros-url]
+* [![Gazebo Harmonic][gazebo-shield]][gazebo-url]
+* [![ArduPilot][ardupilot-shield]][ardupilot-url]
+* [![ORB-SLAM3][orbslam-shield]][orbslam-url]
+* [![OpenCV][opencv-shield]][opencv-url]
+* [![C++][cpp-shield]][cpp-url]
+* [![Python][python-shield]][python-url]
+* [![Ubuntu 22.04][ubuntu-shield]][ubuntu-url]
 
-## Repositories
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+### Repositories
 
 This repo is the **workspace**: README and simulation assets. Each package has its own
 repo, included under `src/` as a git submodule.
@@ -63,6 +117,7 @@ repo, included under `src/` as a git submodule.
 ```
 fp_copter/
 ├── README.md
+├── docs/flow.png                  data-flow diagram
 ├── sim/
 │   ├── worlds/warehouse.sdf          Depot + iris_oakd
 │   ├── models/iris_oakd/             iris + OAK-D Lite + ArduPilot plugin
@@ -74,9 +129,15 @@ fp_copter/
     └── ndelok/
 ```
 
-## Setup (once per laptop)
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-### 0. Prerequisites
+
+
+## Getting Started
+
+Setup is done once per laptop.
+
+### Prerequisites
 
 - ROS 2 Humble, Gazebo Harmonic and the Harmonic ROS bridge:
   `sudo apt install ros-humble-ros-gzharmonic`
@@ -87,55 +148,45 @@ fp_copter/
   their READMEs, so `GZ_SIM_SYSTEM_PLUGIN_PATH` and `GZ_SIM_RESOURCE_PATH` point at it
 - Build tools: `sudo apt install libeigen3-dev libboost-serialization-dev libssl-dev libopencv-dev python3-scipy`
 
-### 1. Pangolin v0.8 (ORB-SLAM3's viewer)
+### Installation
 
-```bash
-cd ~ && git clone -b v0.8 https://github.com/stevenlovegrove/Pangolin.git && cd Pangolin
-./scripts/install_prerequisites.sh required
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_PANGOLIN_PYTHON=OFF -DBUILD_EXAMPLES=OFF -DBUILD_TOOLS=OFF
-cmake --build build -j6
-sudo cmake --install build
-```
+1. Build Pangolin v0.8 (ORB-SLAM3's viewer)
+   ```bash
+   cd ~ && git clone -b v0.8 https://github.com/stevenlovegrove/Pangolin.git && cd Pangolin
+   ./scripts/install_prerequisites.sh required
+   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_PANGOLIN_PYTHON=OFF -DBUILD_EXAMPLES=OFF -DBUILD_TOOLS=OFF
+   cmake --build build -j6
+   sudo cmake --install build
+   ```
+2. Build ORB-SLAM3 (our fork, in `~/ORB_SLAM3`)
+   ```bash
+   cd ~ && git clone https://github.com/mouisbeton/ORB_SLAM3.git && cd ORB_SLAM3
+   cmake -S Thirdparty/DBoW2 -B Thirdparty/DBoW2/build -DCMAKE_BUILD_TYPE=Release && cmake --build Thirdparty/DBoW2/build -j6
+   cmake -S Thirdparty/g2o   -B Thirdparty/g2o/build   -DCMAKE_BUILD_TYPE=Release && cmake --build Thirdparty/g2o/build -j6
+   cmake -S Thirdparty/Sophus -B Thirdparty/Sophus/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF
+   sudo cmake --install Thirdparty/Sophus/build
+   (cd Vocabulary && tar -xf ORBvoc.txt.tar.gz)
+   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j6
+   ```
+   Use `-j6` or less: ORB-SLAM3's `build.sh` runs `make -j` without a limit, which can run
+   out of memory on a laptop.
+3. Clone and build the workspace
+   ```bash
+   git clone --recurse-submodules https://github.com/mouisbeton/fp_copter.git ~/fp_copter
+   cd ~/fp_copter
+   colcon build --symlink-install
+   ```
+   If you cloned without `--recurse-submodules`, run `git submodule update --init` to fetch
+   the packages.
 
-### 2. ORB-SLAM3 (our fork, in `~/ORB_SLAM3`)
-
-```bash
-cd ~ && git clone https://github.com/mouisbeton/ORB_SLAM3.git && cd ORB_SLAM3
-cmake -S Thirdparty/DBoW2 -B Thirdparty/DBoW2/build -DCMAKE_BUILD_TYPE=Release && cmake --build Thirdparty/DBoW2/build -j6
-cmake -S Thirdparty/g2o   -B Thirdparty/g2o/build   -DCMAKE_BUILD_TYPE=Release && cmake --build Thirdparty/g2o/build -j6
-cmake -S Thirdparty/Sophus -B Thirdparty/Sophus/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF
-sudo cmake --install Thirdparty/Sophus/build
-(cd Vocabulary && tar -xf ORBvoc.txt.tar.gz)
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j6
-```
-
-Use `-j6` or less: ORB-SLAM3's `build.sh` runs `make -j` without a limit, which can run
-out of memory on a laptop.
-
-### 3. Workspace
-
-```bash
-git clone --recurse-submodules https://github.com/mouisbeton/fp_copter.git ~/fp_copter
-cd ~/fp_copter
-colcon build --symlink-install
-```
-
-If you cloned without `--recurse-submodules`, run `git submodule update --init` to fetch
-the packages.
-
-The ORB-SLAM3 node looks for the library in `~/ORB_SLAM3`. If yours is elsewhere, set
-`ORB_SLAM3_ROOT_DIR` before building.
-
-### 4. Make the world and models findable
-
-Add to `~/.bashrc` (after the ardupilot_gazebo lines):
-
-```bash
-export GZ_SIM_RESOURCE_PATH=$GZ_SIM_RESOURCE_PATH:$HOME/fp_copter/sim/models:$HOME/fp_copter/sim/worlds
-```
-
-`iris_oakd` includes `iris_with_standoffs` from ardupilot_gazebo, so ardupilot_gazebo's
-models must be on the path too.
+   The ORB-SLAM3 node looks for the library in `~/ORB_SLAM3`. If yours is elsewhere, set
+   `ORB_SLAM3_ROOT_DIR` before building.
+4. Make the world and models findable. Add to `~/.bashrc` (after the ardupilot_gazebo lines):
+   ```bash
+   export GZ_SIM_RESOURCE_PATH=$GZ_SIM_RESOURCE_PATH:$HOME/fp_copter/sim/models:$HOME/fp_copter/sim/worlds
+   ```
+   `iris_oakd` includes `iris_with_standoffs` from ardupilot_gazebo, so ardupilot_gazebo's
+   models must be on the path too.
 
 ### Working with the submodules
 
@@ -152,7 +203,11 @@ cd src/mabur && git checkout main            # orbslam3_ros2: git checkout humbl
 cd ~/fp_copter && git add src/mabur && git commit -m "Update mabur" && git push
 ```
 
-## Running
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+
+## Usage
 
 Each in its own terminal:
 
@@ -187,7 +242,7 @@ takeoff 2
 
 Then right-click the MAVProxy map and choose **Fly To**. Fly slowly.
 
-ORB-SLAM3 publishes:
+### ORB-SLAM3 topics
 
 | Topic | Type | When |
 |---|---|---|
@@ -197,6 +252,8 @@ ORB-SLAM3 publishes:
 
 Pose and map points are in frame `orb_map`: the left camera's optical frame (x right,
 y down, z forward) at the first tracked image.
+
+### Drone pose from SLAM
 
 To turn the camera pose into the drone's pose, run in another terminal:
 
@@ -228,6 +285,30 @@ pose should read about `(4.0, 0.5, 2.0)`.
 
 Compare while hovering: the two readings are taken at slightly different moments.
 
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+
+## Roadmap
+
+- [x] World, iris + OAK-D Lite model, stereo cameras
+- [x] ORB-SLAM3 built and tracking in the sim
+- [x] Roll oscillation fixed (`sim/config/iris_oakd.parm`)
+- [x] ArUco tags on the racks (`sim/models/aruco_tag_*`, true inventory in `sim/config/inventory.yaml`)
+- [x] ORB-SLAM3 publishes tracking state, camera pose and map points
+- [x] Drone pose and TF from the SLAM pose (`mabur`: `slam_to_mavros`)
+- [x] 1. Test flight: check SLAM accuracy against Gazebo ground truth (see [Checking accuracy](#checking-accuracy))
+- [x] 2. Waypoint mission with GPS on (`mabur`: MAVROS + mission node + waypoints)
+- [x] 3. GPS off: SLAM pose to ArduPilot's EKF3 through MAVROS, same mission
+- [x] 4. Tag detection and counting (`ndelok`)
+- [ ] 5. Optional: dense 3D map (OctoMap), path planning (Nav2 planner)
+
+See the [open issues](https://github.com/mouisbeton/fp_copter/issues) for known problems.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+
 ## Notes
 
 - **Real-time factor:** with SITL disconnected, Gazebo runs at about 40-50% (the ArduPilot
@@ -247,13 +328,86 @@ Compare while hovering: the two readings are taken at slightly different moments
 - **ORB-SLAM3_ROS2 changes (our fork):** stereo and RGB-D nodes deleted themselves at startup
   (`shared_ptr(this)` passed to message_filters), the library path is taken from `$HOME`,
   and the installed nodes keep the paths to ORB-SLAM3 and Pangolin. The stereo node
-  publishes the tracking state, camera pose and map points (see Running).
+  publishes the tracking state, camera pose and map points (see [Usage](#usage)).
 
-## Credits and licenses
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-- **Depot** world model: OpenRobotics, Gazebo Fuel, CC-BY 4.0 (loaded from Fuel at startup)
-- **OAK-D Lite mesh:** Rudis Laboratories, BSD-3-Clause (`sim/models/oakd_lite_stereo/LICENSE`)
-- **iris_oakd** ArduPilot plugin configuration: from
+
+
+## Contributing
+
+Changes to a package go to that package's repo; `fp_copter` only records which commit of
+each package to use.
+
+1. In the package (for example `src/mabur`), create a branch (`git checkout -b feature/my-change`)
+2. Commit your changes (`git commit -m 'Add my change'`)
+3. Push the branch (`git push origin feature/my-change`)
+4. Open a pull request in that package's repo
+5. Once it is merged, record the new commit in `fp_copter` (see [Working with the submodules](#working-with-the-submodules))
+
+### Top contributors:
+
+<a href="https://github.com/mouisbeton/fp_copter/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=mouisbeton/fp_copter" alt="contrib.rocks image" />
+</a>
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+
+## License
+
+This repo has no license file yet. The third-party parts keep their own licenses, listed
+in [Acknowledgments](#acknowledgments).
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+
+## Contact
+
+Project Link: [https://github.com/mouisbeton/fp_copter](https://github.com/mouisbeton/fp_copter)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+
+## Acknowledgments
+
+* **Depot** world model: OpenRobotics, Gazebo Fuel, CC-BY 4.0 (loaded from Fuel at startup)
+* **OAK-D Lite mesh:** Rudis Laboratories, BSD-3-Clause (`sim/models/oakd_lite_stereo/LICENSE`)
+* **iris_oakd** ArduPilot plugin configuration: from
   [ArduPilot/ardupilot_gazebo](https://github.com/ArduPilot/ardupilot_gazebo), LGPL-3.0
-- **ORB-SLAM3:** UZ-SLAMLab, GPL-3.0
-- **ORB_SLAM3_ROS2:** zang09
+* **ORB-SLAM3:** UZ-SLAMLab, GPL-3.0
+* **ORB_SLAM3_ROS2:** zang09
+* README layout: [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+
+<!-- MARKDOWN LINKS & IMAGES -->
+[contributors-shield]: https://img.shields.io/github/contributors/mouisbeton/fp_copter.svg?style=for-the-badge
+[contributors-url]: https://github.com/mouisbeton/fp_copter/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/mouisbeton/fp_copter.svg?style=for-the-badge
+[forks-url]: https://github.com/mouisbeton/fp_copter/network/members
+[stars-shield]: https://img.shields.io/github/stars/mouisbeton/fp_copter.svg?style=for-the-badge
+[stars-url]: https://github.com/mouisbeton/fp_copter/stargazers
+[issues-shield]: https://img.shields.io/github/issues/mouisbeton/fp_copter.svg?style=for-the-badge
+[issues-url]: https://github.com/mouisbeton/fp_copter/issues
+[ros-shield]: https://img.shields.io/badge/ROS_2-Humble-22314E?style=for-the-badge&logo=ros&logoColor=white
+[ros-url]: https://docs.ros.org/en/humble/
+[gazebo-shield]: https://img.shields.io/badge/Gazebo-Harmonic-F58113?style=for-the-badge
+[gazebo-url]: https://gazebosim.org/
+[ardupilot-shield]: https://img.shields.io/badge/ArduPilot-ArduCopter-0F4C81?style=for-the-badge
+[ardupilot-url]: https://ardupilot.org/
+[orbslam-shield]: https://img.shields.io/badge/ORB--SLAM3-stereo-6741D9?style=for-the-badge
+[orbslam-url]: https://github.com/UZ-SLAMLab/ORB_SLAM3
+[opencv-shield]: https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white
+[opencv-url]: https://opencv.org/
+[cpp-shield]: https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white
+[cpp-url]: https://isocpp.org/
+[python-shield]: https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white
+[python-url]: https://www.python.org/
+[ubuntu-shield]: https://img.shields.io/badge/Ubuntu-22.04-E95420?style=for-the-badge&logo=ubuntu&logoColor=white
+[ubuntu-url]: https://releases.ubuntu.com/22.04/
